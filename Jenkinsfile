@@ -48,5 +48,5 @@ pipeline {
                 echo "Deployeing the application to ${params.APP_VERSION}"
             }
         }
-        
+    }  
 }
