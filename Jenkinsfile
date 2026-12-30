@@ -1,6 +1,6 @@
 pipeline {
     agent {
-        labels 'linux-agent'
+        label 'linux-agent'
     }
     parameters {
         choice(
@@ -22,14 +22,14 @@ pipeline {
     stages {
         stage('Build Stage') {
             steps {
-                echo "Env: ${param.ENV}"
-                echo "App Version: ${param.APP_VERSION}"
-                echo "Run Tests: ${param.RUN_TESTS}"
+                echo "Env: ${params.ENV}"
+                echo "App Version: ${params.APP_VERSION}"
+                echo "Run Tests: ${params.RUN_TESTS}"
             }
         }
         stage('App Build') {
             steps {
-                echo "Building app version ${param.APP_VERSION}"
+                echo "Building app version ${params.APP_VERSION}"
             }
         }
         stage('Testing App') {
@@ -41,11 +41,11 @@ pipeline {
             steps {
             echo "Running app tasks"
             echo "tests are completed successfully"
-        }
-    }
+           }
+       }
         stage('Deployment') {
             steps {
-                echo "Deployeing the application to ${params.APP_VERSION}"
+                echo "Deployeing the application to ${params.ENV}"
             }
         }
     }  
