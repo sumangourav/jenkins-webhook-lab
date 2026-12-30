@@ -1,49 +1,52 @@
-
 pipeline {
-
     agent {
-        label 'linux-agent'
+        labels 'linux-agent'
     }
-
+    parameters {
+        choice(
+            name: 'ENV',
+            choices: ['dev', 'qa', 'prod'],
+            description: 'select deployment env'
+        )
+        string (
+            name: 'APP_VERSION',
+            defaultValue: '1.0.0',
+            description: 'App Version'
+        )
+        booleanParam(
+            name: 'RUN_TESTS',
+            defaultValue: true,
+            description: 'Execute app tests'
+        )
+    }
     stages {
-
-        stage('Checkout') {
+        stage('Build Stage') {
             steps {
-                echo 'Source code checkout completed'
+                echo "Env: ${param.ENV}"
+                echo "App Version: ${param.APP_VERSION}"
+                echo "Run Tests: ${param.RUN_TESTS}"
             }
         }
-
-        stage('Build') {
+        stage('App Build') {
             steps {
-                echo 'Building application'
+                echo "Building app version ${param.APP_VERSION}"
             }
         }
-
-        stage('Test') {
-            steps {
-                echo 'Executing application tests'
+        stage('Testing App') {
+            when {
+                expression {
+                    return params.RUN_TESTS
+                }
             }
-        }
-
-        stage('Deploy') {
             steps {
-                echo 'Deployment stage completed'
-            }
+            echo "Running app tasks"
+            echo "tests are completed successfully"
         }
     }
-
-    post {
-        success {
-            echo 'Pipeline completed successfully'
+        stage('Deployment') {
+            steps {
+                echo "Deployeing the application to ${params.APP_VERSION}"
+            }
         }
-
-        failure {
-            echo 'Pipeline failed'
-        }
-
-        always {
-            echo 'Pipeline execution finished'
-        }
-    }
+        
 }
-
