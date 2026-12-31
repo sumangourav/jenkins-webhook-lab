@@ -1,25 +1,32 @@
 pipeline {
+
     agent {
         label 'linux-agent'
     }
+
     parameters {
+
         choice(
             name: 'ENV',
             choices: ['dev', 'qa', 'prod'],
-            description: 'select deployment env'
+            description: 'Select deployment environment'
         )
-        string (
+
+        string(
             name: 'APP_VERSION',
             defaultValue: '1.0.0',
             description: 'App Version'
         )
+
         booleanParam(
             name: 'RUN_TESTS',
             defaultValue: true,
             description: 'Execute app tests'
         )
     }
+
     stages {
+
         stage('Build Stage') {
             steps {
                 echo "Env: ${params.ENV}"
@@ -27,11 +34,13 @@ pipeline {
                 echo "Run Tests: ${params.RUN_TESTS}"
             }
         }
+
         stage('App Build') {
             steps {
                 echo "Building app version ${params.APP_VERSION}"
             }
         }
+
         stage('Testing App') {
             when {
                 expression {
@@ -39,14 +48,29 @@ pipeline {
                 }
             }
             steps {
-            echo "Running app tasks"
-            echo "tests are completed successfully"
-           }
-       }
-        stage('Deployment') {
-            steps {
-                echo "Deployeing the application to ${params.ENV}"
+                echo "Running app tasks"
+                echo "Tests completed successfully"
             }
         }
-    }  
+
+        stage('Deployment') {
+            steps {
+                echo "Deploying application to ${params.ENV}"
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully'
+        }
+
+        failure {
+            echo 'Pipeline failed'
+        }
+
+        always {
+            echo 'Pipeline execution finished'
+        }
+    }
 }
